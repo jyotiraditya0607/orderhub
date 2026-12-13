@@ -1,5 +1,5 @@
 name: orderhub
- 
+
 services:
   postgres:
     image: postgres:16
@@ -13,7 +13,7 @@ services:
     volumes:
       - pgdata:/var/lib/postgresql/data
       - ./infra/postgres/init.sql:/docker-entrypoint-initdb.d/init.sql:ro
- 
+
   kafka:
     image: apache/kafka:3.8.0
     container_name: kafka
@@ -33,7 +33,7 @@ services:
       KAFKA_TRANSACTION_STATE_LOG_MIN_ISR: 1
       KAFKA_GROUP_INITIAL_REBALANCE_DELAY_MS: 0
       KAFKA_NUM_PARTITIONS: 3
- 
+
   kafka-ui:
     image: provectuslabs/kafka-ui:latest
     container_name: kafka-ui
@@ -44,6 +44,20 @@ services:
       KAFKA_CLUSTERS_0_BOOTSTRAPSERVERS: kafka:29092
     depends_on:
       - kafka
- 
+
+  inventory-service:
+    profiles: [ "apps" ]
+    build: ./services/inventory-service
+    image: orderhub/inventory-service:latest
+    container_name: inventory-service
+    ports:
+      - "9001:9001"
+    environment:
+      SPRING_DATASOURCE_URL: jdbc:postgresql://postgres:5432/orderhub
+      SPRING_DATASOURCE_USERNAME: orderhub
+      SPRING_DATASOURCE_PASSWORD: orderhub123
+    depends_on:
+      - postgres
+
 volumes:
   pgdata:
