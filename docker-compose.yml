@@ -59,5 +59,17 @@ services:
     depends_on:
       - postgres
 
+  notification-service:
+    profiles: [ "apps" ]
+    build: ./services/notification-service
+    image: orderhub/notification-service:latest
+    container_name: notification-service
+    ports:
+      - "9002:9002"
+    environment:
+      KAFKA_BOOTSTRAP: kafka:29092
+    depends_on:
+      - kafka
+
 volumes:
   pgdata:
